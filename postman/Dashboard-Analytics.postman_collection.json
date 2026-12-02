@@ -1,0 +1,793 @@
+{
+  "info": {
+    "_postman_id": "e8c4b2a1-7f5d-4c9e-a3b6-1d2f8e7c6a50",
+    "name": "Vivek Tent House - Dashboard Analytics",
+    "description": "Admin dashboard and business analytics: overview, revenue, expenses, profit and loss, bookings, customers, inventory, recent activity, and role-based access checks. Set baseUrl, adminEmail, adminPassword, staffEmail, staffPassword, startDate, endDate, and limit before running. Custom range requests require both startDate and endDate.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "AdminPass123!"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "staffEmail",
+      "value": "staff@example.com"
+    },
+    {
+      "key": "staffPassword",
+      "value": "StaffPass123!"
+    },
+    {
+      "key": "staffToken",
+      "value": ""
+    },
+    {
+      "key": "startDate",
+      "value": "2026-11-01"
+    },
+    {
+      "key": "endDate",
+      "value": "2026-11-30"
+    },
+    {
+      "key": "limit",
+      "value": "20"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Admin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('admin token is returned', () => pm.expect(json.token).to.be.a('string').and.not.empty);",
+              "pm.test('admin has ADMIN role', () => pm.expect(json.user.roles).to.include('ADMIN'));",
+              "pm.collectionVariables.set('adminToken', json.token);",
+              "pm.sendRequest({ url: pm.collectionVariables.get('baseUrl') + '/api/v1/dashboard/overview', method: 'GET' }, (error, response) => {",
+              "  pm.test('anonymous dashboard access is rejected with 401', () => {",
+              "    pm.expect(error).to.be.null;",
+              "    pm.expect(response.code).to.eql(401);",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "02 - Staff Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('staff token is returned', () => pm.expect(json.token).to.be.a('string').and.not.empty);",
+              "pm.collectionVariables.set('staffToken', json.token);",
+              "pm.sendRequest({ url: pm.collectionVariables.get('baseUrl') + '/api/v1/dashboard/overview', method: 'GET', header: { Authorization: 'Bearer ' + json.token } }, (error, response) => {",
+              "  pm.test('staff dashboard access is rejected with 403', () => {",
+              "    pm.expect(error).to.be.null;",
+              "    pm.expect(response.code).to.eql(403);",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{staffPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "03 - Dashboard Overview",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('overview financial fields are numeric', () => {",
+              "  pm.expect(json.totalRevenue).to.be.a('number');",
+              "  pm.expect(json.paidRevenue).to.be.a('number');",
+              "  pm.expect(json.pendingPayments).to.be.a('number');",
+              "  pm.expect(json.totalExpenses).to.be.a('number');",
+              "  pm.expect(json.outstandingInvoiceAmount).to.be.a('number');",
+              "});",
+              "pm.test('overview counts are numeric', () => {",
+              "  pm.expect(json.totalCustomers).to.be.a('number');",
+              "  pm.expect(json.totalBookings).to.be.a('number');",
+              "  pm.expect(json.totalInvoices).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/overview"
+      }
+    },
+    {
+      "name": "04 - Daily Revenue",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is DAILY', () => pm.expect(json.period).to.eql('DAILY'));",
+              "pm.test('revenue total is numeric', () => pm.expect(json.totalRevenue).to.be.a('number'));",
+              "pm.test('data is an array', () => pm.expect(json.data).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/revenue/daily?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "05 - Weekly Revenue",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is WEEKLY', () => pm.expect(json.period).to.eql('WEEKLY'));",
+              "pm.test('weekly labels use ISO week format', () => {",
+              "  if (json.data.length > 0) { pm.expect(json.data[0].label).to.match(/^\\d{4}-W\\d{2}$/); }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/revenue/weekly?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "06 - Monthly Revenue",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is MONTHLY', () => pm.expect(json.period).to.eql('MONTHLY'));",
+              "pm.test('monthly labels use year-month format', () => {",
+              "  if (json.data.length > 0) { pm.expect(json.data[0].label).to.match(/^\\d{4}-\\d{2}$/); }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/revenue/monthly?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "07 - Yearly Revenue",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is YEARLY', () => pm.expect(json.period).to.eql('YEARLY'));",
+              "pm.test('yearly buckets span the full year', () => {",
+              "  if (json.data.length > 0) {",
+              "    pm.expect(json.data[0].periodStart).to.match(/^\\d{4}-01-01$/);",
+              "    pm.expect(json.data[0].periodEnd).to.match(/^\\d{4}-12-31$/);",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/revenue/yearly?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "08 - Custom Range Revenue",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is CUSTOM', () => pm.expect(json.period).to.eql('CUSTOM'));",
+              "pm.test('custom range echoes requested dates', () => {",
+              "  pm.expect(json.startDate).to.eql(pm.collectionVariables.get('startDate'));",
+              "  pm.expect(json.endDate).to.eql(pm.collectionVariables.get('endDate'));",
+              "});",
+              "pm.test('custom data is daily', () => pm.expect(json.data).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/revenue/custom?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "09 - Daily Expenses",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is DAILY', () => pm.expect(json.period).to.eql('DAILY'));",
+              "pm.test('expense totals are numeric', () => {",
+              "  pm.expect(json.totalPaid).to.be.a('number');",
+              "  pm.expect(json.totalPending).to.be.a('number');",
+              "  pm.expect(json.totalExpenses).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/expenses/daily?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "10 - Monthly Expenses",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is MONTHLY', () => pm.expect(json.period).to.eql('MONTHLY'));",
+              "pm.test('data is an array', () => pm.expect(json.data).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/expenses/monthly?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "11 - Yearly Expenses",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is YEARLY', () => pm.expect(json.period).to.eql('YEARLY'));",
+              "pm.test('data is an array', () => pm.expect(json.data).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/expenses/yearly?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "12 - Expenses By Category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('category breakdown is an array', () => pm.expect(json).to.be.an('array'));",
+              "if (json.length > 0) {",
+              "  pm.test('category rows expose paid and pending totals', () => {",
+              "    pm.expect(json[0].category).to.be.a('string').and.not.empty;",
+              "    pm.expect(json[0].paidAmount).to.be.a('number');",
+              "    pm.expect(json[0].pendingAmount).to.be.a('number');",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/expenses/by-category?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "13 - Custom Range Expenses",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('period is CUSTOM', () => pm.expect(json.period).to.eql('CUSTOM'));",
+              "pm.test('custom expense range is returned', () => pm.expect(json.data).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/expenses/custom?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "14 - Profit And Loss",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('profit and loss fields are numeric', () => {",
+              "  pm.expect(json.cashReceivedRevenue).to.be.a('number');",
+              "  pm.expect(json.paidBusinessExpenses).to.be.a('number');",
+              "  pm.expect(json.netOperatingProfit).to.be.a('number');",
+              "  pm.expect(json.pendingCustomerPayments).to.be.a('number');",
+              "  pm.expect(json.unpaidBusinessExpenses).to.be.a('number');",
+              "});",
+              "pm.test('net operating profit equals received revenue minus paid expenses', () => {",
+              "  const expected = Number((json.cashReceivedRevenue - json.paidBusinessExpenses).toFixed(2));",
+              "  pm.expect(Number(json.netOperatingProfit.toFixed(2))).to.eql(expected);",
+              "});",
+              "pm.test('accounting basis disclaimer is present', () => pm.expect(json.basis).to.be.a('string').and.not.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/profit-loss?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "15 - Booking Summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('booking counts are numeric', () => {",
+              "  pm.expect(json.totalBookings).to.be.a('number');",
+              "  pm.expect(json.pendingBookings).to.be.a('number');",
+              "  pm.expect(json.confirmedBookings).to.be.a('number');",
+              "  pm.expect(json.completedBookings).to.be.a('number');",
+              "  pm.expect(json.cancelledBookings).to.be.a('number');",
+              "});",
+              "pm.test('popular services is an array', () => pm.expect(json.popularServices).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/bookings/summary"
+      }
+    },
+    {
+      "name": "16 - Booking Monthly Trends",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('monthly trends are an array', () => pm.expect(json).to.be.an('array'));",
+              "if (json.length > 0) {",
+              "  pm.test('trend rows contain bookings and value', () => {",
+              "    pm.expect(json[0].bookingCount).to.be.a('number');",
+              "    pm.expect(json[0].totalValue).to.be.a('number');",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/bookings/monthly?startDate={{startDate}}&endDate={{endDate}}"
+      }
+    },
+    {
+      "name": "17 - Booking Status Distribution",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('all booking statuses are returned', () => {",
+              "  pm.expect(json).to.be.an('array').with.lengthOf(4);",
+              "  const statuses = json.map(item => item.status);",
+              "  pm.expect(statuses).to.include.members(['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/bookings/status"
+      }
+    },
+    {
+      "name": "18 - Upcoming Bookings",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('upcoming bookings are an array', () => pm.expect(json).to.be.an('array'));",
+              "pm.test('upcoming list respects the limit', () => {",
+              "  pm.expect(json.length).to.be.at.most(Number(pm.collectionVariables.get('limit')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/bookings/upcoming?limit={{limit}}"
+      }
+    },
+    {
+      "name": "19 - Customer Summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('customer metrics are numeric', () => {",
+              "  pm.expect(json.totalCustomers).to.be.a('number');",
+              "  pm.expect(json.repeatCustomers).to.be.a('number');",
+              "  pm.expect(json.repeatCustomerRate).to.be.a('number');",
+              "  pm.expect(json.newCustomersThisMonth).to.be.a('number');",
+              "});",
+              "pm.test('new customers by month is an array', () => pm.expect(json.newCustomersByMonth).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/customers/summary"
+      }
+    },
+    {
+      "name": "20 - Recent Customers",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('recent customers are an array', () => pm.expect(json).to.be.an('array'));",
+              "pm.test('recent customers respect the limit', () => {",
+              "  pm.expect(json.length).to.be.at.most(Number(pm.collectionVariables.get('limit')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/customers/recent?limit={{limit}}"
+      }
+    },
+    {
+      "name": "21 - Inventory Summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('inventory metrics are numeric', () => {",
+              "  pm.expect(json.totalItems).to.be.a('number');",
+              "  pm.expect(json.totalQuantity).to.be.a('number');",
+              "  pm.expect(json.availableQuantity).to.be.a('number');",
+              "  pm.expect(json.allocatedQuantity).to.be.a('number');",
+              "  pm.expect(json.damagedQuantity).to.be.a('number');",
+              "  pm.expect(json.lostQuantity).to.be.a('number');",
+              "  pm.expect(json.lowStockItems).to.be.a('number');",
+              "  pm.expect(json.activeAllocations).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/inventory/summary"
+      }
+    },
+    {
+      "name": "22 - Low Stock Inventory",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('low stock items are an array', () => pm.expect(json).to.be.an('array'));",
+              "if (json.length > 0) {",
+              "  pm.test('low stock rows include quantities', () => {",
+              "    pm.expect(json[0].availableQuantity).to.be.a('number');",
+              "    pm.expect(json[0].lowStockThreshold).to.be.a('number');",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/inventory/low-stock"
+      }
+    },
+    {
+      "name": "23 - Recent Activity",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('recent activity is an array', () => pm.expect(json).to.be.an('array'));",
+              "pm.test('recent activity respects the limit', () => {",
+              "  pm.expect(json.length).to.be.at.most(Number(pm.collectionVariables.get('limit')));",
+              "});",
+              "if (json.length > 0) {",
+              "  pm.test('activity rows expose safe summary fields', () => {",
+              "    pm.expect(json[0].type).to.be.a('string').and.not.empty;",
+              "    pm.expect(json[0].description).to.be.a('string').and.not.empty;",
+              "    pm.expect(json[0].occurredAt).to.be.a('string').and.not.empty;",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/dashboard/recent-activity?limit={{limit}}"
+      }
+    }
+  ]
+}
