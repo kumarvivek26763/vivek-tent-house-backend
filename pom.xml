@@ -30,6 +30,7 @@
         <java.version>25</java.version>
         <jjwt.version>0.13.0</jjwt.version>
         <pdfbox.version>3.0.4</pdfbox.version>
+        <cloudinary.version>2.7.0</cloudinary.version>
     </properties>
     <dependencies>
         <dependency>
@@ -81,6 +82,11 @@
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>${pdfbox.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.cloudinary</groupId>
+            <artifactId>cloudinary-http5</artifactId>
+            <version>${cloudinary.version}</version>
         </dependency>
 
         <dependency>

@@ -71,6 +71,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Railway liveness probe: health must be reachable without a JWT.
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/enquiries").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/services", "/api/v1/services/**").permitAll()
@@ -78,6 +80,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").hasRole("ADMIN")
                         .requestMatchers("/api/v1/gallery/admin", "/api/v1/gallery/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/gallery").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/gallery/upload").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/gallery/admin/*/media").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/gallery", "/api/v1/gallery/**").permitAll()
                         .requestMatchers(HttpMethod.GET,

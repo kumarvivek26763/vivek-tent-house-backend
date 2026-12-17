@@ -1,6 +1,8 @@
 package com.vivektenthouse.vivektenthousebackend.gallery.dto;
 
 import com.vivektenthouse.vivektenthousebackend.gallery.enums.GalleryCategory;
+import com.vivektenthouse.vivektenthousebackend.gallery.enums.GalleryMediaType;
+import com.vivektenthouse.vivektenthousebackend.gallery.enums.GalleryStorageProvider;
 
 import java.time.LocalDateTime;
 
@@ -12,6 +14,11 @@ public class GalleryImageResponse {
     private GalleryCategory category;
     private String imageUrl;
     private String driveFileId;
+    private GalleryMediaType mediaType;
+    private GalleryStorageProvider storageProvider;
+    private String cloudinaryPublicId;
+    private String format;
+    private String originalFilename;
     private boolean featured;
     private boolean published;
     private int displayOrder;
@@ -21,9 +28,20 @@ public class GalleryImageResponse {
     public GalleryImageResponse() {
     }
 
+    /** Original constructor kept for backward compatibility with existing callers. */
     public GalleryImageResponse(Long id, String title, String description, GalleryCategory category,
                                 String imageUrl, String driveFileId, boolean featured, boolean published,
                                 int displayOrder, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this(id, title, description, category, imageUrl, driveFileId, featured, published,
+                displayOrder, createdAt, updatedAt, GalleryMediaType.IMAGE,
+                GalleryStorageProvider.GOOGLE_DRIVE, null, null, null);
+    }
+
+    public GalleryImageResponse(Long id, String title, String description, GalleryCategory category,
+                                String imageUrl, String driveFileId, boolean featured, boolean published,
+                                int displayOrder, LocalDateTime createdAt, LocalDateTime updatedAt,
+                                GalleryMediaType mediaType, GalleryStorageProvider storageProvider,
+                                String cloudinaryPublicId, String format, String originalFilename) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -35,6 +53,11 @@ public class GalleryImageResponse {
         this.displayOrder = displayOrder;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.mediaType = mediaType;
+        this.storageProvider = storageProvider;
+        this.cloudinaryPublicId = cloudinaryPublicId;
+        this.format = format;
+        this.originalFilename = originalFilename;
     }
 
     public Long getId() {
@@ -83,6 +106,46 @@ public class GalleryImageResponse {
 
     public void setDriveFileId(String driveFileId) {
         this.driveFileId = driveFileId;
+    }
+
+    public GalleryMediaType getMediaType() {
+        return mediaType;
+    }
+
+    public void setMediaType(GalleryMediaType mediaType) {
+        this.mediaType = mediaType;
+    }
+
+    public GalleryStorageProvider getStorageProvider() {
+        return storageProvider;
+    }
+
+    public void setStorageProvider(GalleryStorageProvider storageProvider) {
+        this.storageProvider = storageProvider;
+    }
+
+    public String getCloudinaryPublicId() {
+        return cloudinaryPublicId;
+    }
+
+    public void setCloudinaryPublicId(String cloudinaryPublicId) {
+        this.cloudinaryPublicId = cloudinaryPublicId;
+    }
+
+    public String getFormat() {
+        return format;
+    }
+
+    public void setFormat(String format) {
+        this.format = format;
+    }
+
+    public String getOriginalFilename() {
+        return originalFilename;
+    }
+
+    public void setOriginalFilename(String originalFilename) {
+        this.originalFilename = originalFilename;
     }
 
     public boolean isFeatured() {

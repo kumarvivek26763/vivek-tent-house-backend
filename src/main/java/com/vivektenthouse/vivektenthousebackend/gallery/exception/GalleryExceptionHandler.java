@@ -2,6 +2,7 @@ package com.vivektenthouse.vivektenthousebackend.gallery.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,6 +22,42 @@ public class GalleryExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleInvalidRequest(InvalidGalleryRequestException exception,
                                                                      HttpServletRequest request) {
         return buildResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(FileTooLargeException.class)
+    public ResponseEntity<Map<String, Object>> handleFileTooLarge(FileTooLargeException exception,
+                                                                   HttpServletRequest request) {
+        return buildResponse(HttpStatus.PAYLOAD_TOO_LARGE, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleMultipartTooLarge(HttpServletRequest request) {
+        return buildResponse(HttpStatus.PAYLOAD_TOO_LARGE,
+                "Uploaded file exceeds the maximum allowed request size", request);
+    }
+
+    @ExceptionHandler(CloudinaryAuthenticationException.class)
+    public ResponseEntity<Map<String, Object>> handleCloudinaryAuthentication(HttpServletRequest request) {
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Media storage authentication failed. Check the server configuration.", request);
+    }
+
+    @ExceptionHandler(CloudinaryUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleCloudinaryUnavailable(HttpServletRequest request) {
+        return buildResponse(HttpStatus.SERVICE_UNAVAILABLE,
+                "Media storage is temporarily unavailable. Please try again later.", request);
+    }
+
+    @ExceptionHandler(CloudinaryUploadException.class)
+    public ResponseEntity<Map<String, Object>> handleCloudinaryUploadFailure(HttpServletRequest request) {
+        return buildResponse(HttpStatus.BAD_GATEWAY,
+                "Media upload failed. Please try again later.", request);
+    }
+
+    @ExceptionHandler(CloudinaryDeleteException.class)
+    public ResponseEntity<Map<String, Object>> handleCloudinaryDeleteFailure(HttpServletRequest request) {
+        return buildResponse(HttpStatus.BAD_GATEWAY,
+                "Media deletion failed. Please try again later.", request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

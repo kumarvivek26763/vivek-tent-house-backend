@@ -5,13 +5,16 @@ import com.vivektenthouse.vivektenthousebackend.gallery.dto.GalleryImageRequest;
 import com.vivektenthouse.vivektenthousebackend.gallery.dto.GalleryImageResponse;
 import com.vivektenthouse.vivektenthousebackend.gallery.dto.GalleryImageStatusRequest;
 import com.vivektenthouse.vivektenthousebackend.gallery.dto.GalleryImageUpdateRequest;
+import com.vivektenthouse.vivektenthousebackend.gallery.dto.GalleryUploadRequest;
 import com.vivektenthouse.vivektenthousebackend.gallery.enums.GalleryCategory;
 import com.vivektenthouse.vivektenthousebackend.gallery.service.GalleryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,6 +41,24 @@ public class GalleryController {
             @Valid @RequestBody GalleryImageRequest request) {
         GalleryImageResponse createdImage = galleryService.createGalleryImage(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdImage);
+    }
+
+    /**
+     * Authenticated, server-side Cloudinary upload. The JSON create endpoint above remains
+     * unchanged and continues to accept legacy Google Drive URLs.
+     */
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<GalleryImageResponse> uploadMedia(
+            @Valid @ModelAttribute GalleryUploadRequest request) {
+        GalleryImageResponse uploaded = galleryService.uploadMedia(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(uploaded);
+    }
+
+    @PutMapping(value = "/admin/{id}/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<GalleryImageResponse> replaceMedia(
+            @PathVariable Long id,
+            @Valid @ModelAttribute GalleryUploadRequest request) {
+        return ResponseEntity.ok(galleryService.replaceMedia(id, request));
     }
 
     @GetMapping("/admin")

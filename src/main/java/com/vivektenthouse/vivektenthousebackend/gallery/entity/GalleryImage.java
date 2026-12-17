@@ -1,6 +1,8 @@
 package com.vivektenthouse.vivektenthousebackend.gallery.entity;
 
 import com.vivektenthouse.vivektenthousebackend.gallery.enums.GalleryCategory;
+import com.vivektenthouse.vivektenthousebackend.gallery.enums.GalleryMediaType;
+import com.vivektenthouse.vivektenthousebackend.gallery.enums.GalleryStorageProvider;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -37,6 +39,23 @@ public class GalleryImage {
 
     @Column(name = "drive_file_id", length = 255)
     private String driveFileId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "media_type", nullable = false, length = 20)
+    private GalleryMediaType mediaType = GalleryMediaType.IMAGE;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "storage_provider", nullable = false, length = 20)
+    private GalleryStorageProvider storageProvider = GalleryStorageProvider.GOOGLE_DRIVE;
+
+    @Column(name = "cloudinary_public_id", length = 255)
+    private String cloudinaryPublicId;
+
+    @Column(name = "cloudinary_format", length = 20)
+    private String format;
+
+    @Column(name = "original_filename", length = 255)
+    private String originalFilename;
 
     @Column(name = "featured", nullable = false)
     private boolean featured;
@@ -114,6 +133,46 @@ public class GalleryImage {
 
     public void setDriveFileId(String driveFileId) {
         this.driveFileId = driveFileId;
+    }
+
+    public GalleryMediaType getMediaType() {
+        return mediaType;
+    }
+
+    public void setMediaType(GalleryMediaType mediaType) {
+        this.mediaType = mediaType;
+    }
+
+    public GalleryStorageProvider getStorageProvider() {
+        return storageProvider;
+    }
+
+    public void setStorageProvider(GalleryStorageProvider storageProvider) {
+        this.storageProvider = storageProvider;
+    }
+
+    public String getCloudinaryPublicId() {
+        return cloudinaryPublicId;
+    }
+
+    public void setCloudinaryPublicId(String cloudinaryPublicId) {
+        this.cloudinaryPublicId = cloudinaryPublicId;
+    }
+
+    public String getFormat() {
+        return format;
+    }
+
+    public void setFormat(String format) {
+        this.format = format;
+    }
+
+    public String getOriginalFilename() {
+        return originalFilename;
+    }
+
+    public void setOriginalFilename(String originalFilename) {
+        this.originalFilename = originalFilename;
     }
 
     public boolean isFeatured() {
